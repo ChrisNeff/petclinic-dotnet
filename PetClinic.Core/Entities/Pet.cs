@@ -1,7 +1,10 @@
+using System.ComponentModel.DataAnnotations;
+
 namespace PetClinic.Core.Entities;
 
 public class Pet : BaseEntity
 {
+    [Required] // BR-005
     public string Name { get; set; } = string.Empty;
     public DateOnly BirthDate { get; set; }
 
