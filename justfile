@@ -1,3 +1,5 @@
+set windows-shell := ["powershell.exe", "-NoLogo", "-NoProfile", "-Command"]
+
 web     := "PetClinic.Web/PetClinic.Web.csproj"
 infra   := "PetClinic.Infrastructure/PetClinic.Infrastructure.csproj"
 
@@ -9,18 +11,18 @@ default:
 build:
     dotnet build
 
-# Kill any running instance (macOS/Linux)
-kill-mac:
-    -pkill -f "dotnet.*PetClinic" 2>/dev/null
+# Kill whatever is listening on the app port (macOS/Linux)
+[unix]
+kill:
     -lsof -ti :5139 | xargs kill -9 2>/dev/null
 
-# Kill any running instance (Windows — run in PowerShell)
-kill-win:
-    -taskkill /F /FI "IMAGENAME eq dotnet.exe" 2>NUL
-    -for /f "tokens=5" %a in ('netstat -aon ^| findstr ":5139 "') do taskkill /F /PID %a 2>NUL
+# Kill whatever is listening on the app port (Windows)
+[windows]
+kill:
+    -Get-NetTCPConnection -LocalPort 5139 -State Listen -ErrorAction SilentlyContinue | ForEach-Object { Stop-Process -Id $_.OwningProcess -Force }
 
 # Run the web app (kills any existing instance first)
-run: kill-mac
+run: kill
     dotnet run --project {{web}}
 
 # Run with hot reload
