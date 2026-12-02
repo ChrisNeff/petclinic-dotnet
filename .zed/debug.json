@@ -1,0 +1,14 @@
+[
+  {
+    "label": "PetClinic.Web (launch)",
+    "adapter": "netcoredbg",
+    "request": "launch",
+    "program": "$ZED_WORKTREE_ROOT/PetClinic.Web/bin/Debug/net8.0/PetClinic.Web.dll",
+    "cwd": "$ZED_WORKTREE_ROOT/PetClinic.Web",
+    "env": {
+      "ASPNETCORE_ENVIRONMENT": "Development",
+      "ASPNETCORE_URLS": "http://localhost:5139"
+    },
+    "build": { "command": "just", "args": ["kill", "build"] }
+  }
+]

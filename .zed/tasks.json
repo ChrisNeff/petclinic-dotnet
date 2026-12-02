@@ -1,0 +1,6 @@
+[
+  { "label": "just run", "command": "just run", "use_new_terminal": false, "reveal": "always" },
+  { "label": "just watch", "command": "just watch", "reveal": "always" },
+  { "label": "just build", "command": "just build", "reveal": "always" },
+  { "label": "just kill", "command": "just kill", "reveal": "never" }
+]
