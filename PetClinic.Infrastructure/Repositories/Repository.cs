@@ -26,7 +26,14 @@ public class Repository<T> : IRepository<T> where T : BaseEntity
 
     public async Task UpdateAsync(T entity)
     {
-        _db.Entry(entity).State = EntityState.Modified;
+        // A different instance with the same key may already be tracked (e.g. the caller
+        // loaded it to check existence); copy values onto it instead of attaching a second one.
+        var tracked = await _db.Set<T>().FindAsync(entity.Id);
+        if (tracked is not null && !ReferenceEquals(tracked, entity))
+            _db.Entry(tracked).CurrentValues.SetValues(entity);
+        else
+            _db.Entry(entity).State = EntityState.Modified;
+
         await _db.SaveChangesAsync();
     }
 
