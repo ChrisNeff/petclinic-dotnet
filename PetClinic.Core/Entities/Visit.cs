@@ -6,5 +6,5 @@ public class Visit : BaseEntity
     public string Description { get; set; } = string.Empty;
 
     public int PetId { get; set; }
-    public Pet Pet { get; set; } = null!;
+    public Pet? Pet { get; set; }
 }

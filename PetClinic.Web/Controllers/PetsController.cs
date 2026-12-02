@@ -10,11 +10,21 @@ public class PetsController : ControllerBase
 {
     private readonly IRepository<Pet> _pets;
     private readonly IOwnerRepository _owners;
+    private readonly IRepository<PetType> _petTypes;
 
-    public PetsController(IRepository<Pet> pets, IOwnerRepository owners)
+    public PetsController(IRepository<Pet> pets, IOwnerRepository owners, IRepository<PetType> petTypes)
     {
         _pets = pets;
         _owners = owners;
+        _petTypes = petTypes;
+    }
+
+    // An unknown pet type would otherwise surface as a foreign key violation (500) on save.
+    private async Task<bool> PetTypeExistsAsync(Pet pet)
+    {
+        if (await _petTypes.GetByIdAsync(pet.PetTypeId) != null) return true;
+        ModelState.AddModelError(nameof(Pet.PetTypeId), $"Pet type {pet.PetTypeId} does not exist.");
+        return false;
     }
 
     [HttpGet("api/pets/{id:int}")]
@@ -31,7 +41,7 @@ public class PetsController : ControllerBase
         if (owner == null) return NotFound(new { message = $"Owner {ownerId} not found." });
 
         pet.OwnerId = ownerId;
-        if (!ModelState.IsValid) return ValidationProblem();
+        if (!ModelState.IsValid || !await PetTypeExistsAsync(pet)) return ValidationProblem();
 
         await _pets.AddAsync(pet);
         return CreatedAtAction(nameof(GetById), new { id = pet.Id }, pet);
@@ -41,7 +51,7 @@ public class PetsController : ControllerBase
     public async Task<IActionResult> Update(int id, Pet pet)
     {
         if (id != pet.Id) return BadRequest();
-        if (!ModelState.IsValid) return ValidationProblem();
+        if (!ModelState.IsValid || !await PetTypeExistsAsync(pet)) return ValidationProblem();
 
         var existing = await _pets.GetByIdAsync(id);
         if (existing == null) return NotFound();

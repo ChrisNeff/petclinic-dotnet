@@ -6,10 +6,10 @@ public class Pet : BaseEntity
     public DateOnly BirthDate { get; set; }
 
     public int OwnerId { get; set; }
-    public Owner Owner { get; set; } = null!;
+    public Owner? Owner { get; set; }
 
     public int PetTypeId { get; set; }
-    public PetType PetType { get; set; } = null!;
+    public PetType? PetType { get; set; }
 
     public ICollection<Visit> Visits { get; set; } = new List<Visit>();
 }
