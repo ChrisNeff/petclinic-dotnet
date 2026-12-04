@@ -2,6 +2,7 @@ set windows-shell := ["powershell.exe", "-NoLogo", "-NoProfile", "-Command"]
 
 web     := "PetClinic.Web/PetClinic.Web.csproj"
 infra   := "PetClinic.Infrastructure/PetClinic.Infrastructure.csproj"
+tests   := "PetClinic.Tests/PetClinic.Tests.csproj"
 
 # List available recipes
 default:
@@ -28,6 +29,10 @@ run: kill
 # Run with hot reload
 watch:
     dotnet watch --project {{web}}
+
+# Run the unit tests
+test:
+    dotnet test {{tests}}
 
 # Clean build artifacts
 clean:

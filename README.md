@@ -33,9 +33,10 @@ PetClinic.sln
 ├── PetClinic.Infrastructure/    # Data access — depends on Core
 │   ├── Data/                    # DbContext, Fluent config, Migrations, Seed data
 │   └── Repositories/            # Concrete implementations
-└── PetClinic.Web/               # Web layer — depends on Core + Infrastructure
-    ├── Pages/                   # Razor Pages: Owners, Pets, Visits, Vets
-    └── Controllers/             # REST API: /api/owners, /api/pets, /api/vets, /api/pets/{id}/visits
+├── PetClinic.Web/               # Web layer — depends on Core + Infrastructure
+│   ├── Pages/                   # Razor Pages: Owners, Pets, Visits, Vets
+│   └── Controllers/             # REST API: /api/owners, /api/pets, /api/vets, /api/pets/{id}/visits
+└── PetClinic.Tests/             # xunit + NSubstitute + Shouldly; currently one smoke test
 ```
 
 ## API Endpoints
@@ -54,6 +55,10 @@ PetClinic.sln
 | GET | `/api/vets` | All vets with specialties |
 | GET | `/api/pets/{petId}/visits` | Visit history for a pet |
 | POST | `/api/pets/{petId}/visits` | Add visit |
+
+## Tests
+
+`PetClinic.Tests` uses xunit, NSubstitute and Shouldly. It currently holds a single test that verifies those dependencies work together. Run it with `dotnet test` (or `just test`).
 
 ## Database
 
