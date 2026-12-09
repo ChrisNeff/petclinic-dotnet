@@ -11,6 +11,7 @@
 
   <ItemGroup>
     <PackageReference Include="coverlet.collector" Version="6.0.0" />
+    <PackageReference Include="Microsoft.AspNetCore.Mvc.Testing" Version="8.0.34" />
     <PackageReference Include="Microsoft.NET.Test.Sdk" Version="17.8.0" />
     <PackageReference Include="NSubstitute" Version="6.2.0" />
     <PackageReference Include="Shouldly" Version="4.3.0" />
@@ -27,6 +28,7 @@
   <ItemGroup>
     <ProjectReference Include="..\PetClinic.Core\PetClinic.Core.csproj" />
     <ProjectReference Include="..\PetClinic.Infrastructure\PetClinic.Infrastructure.csproj" />
+    <ProjectReference Include="..\PetClinic.Web\PetClinic.Web.csproj" />
   </ItemGroup>
 
 </Project>
