@@ -47,6 +47,10 @@ public class AppDbContext : DbContext
             .WithMany(p => p.Visits)
             .HasForeignKey(v => v.PetId);
 
+        // Supports the owner list and report, which order by last name with a limit.
+        modelBuilder.Entity<Owner>()
+            .HasIndex(o => new { o.LastName, o.Id });
+
         SeedData(modelBuilder);
     }
 

@@ -8,10 +8,10 @@ namespace PetClinic.Web.Controllers;
 [Produces("application/json")]
 public class VisitsController : ControllerBase
 {
-    private readonly IRepository<Visit> _visits;
+    private readonly IVisitRepository _visits;
     private readonly IRepository<Pet> _pets;
 
-    public VisitsController(IRepository<Visit> visits, IRepository<Pet> pets)
+    public VisitsController(IVisitRepository visits, IRepository<Pet> pets)
     {
         _visits = visits;
         _pets = pets;
@@ -20,18 +20,15 @@ public class VisitsController : ControllerBase
     [HttpGet("api/pets/{petId:int}/visits")]
     public async Task<IActionResult> GetByPet(int petId)
     {
-        var pet = await _pets.GetByIdAsync(petId);
-        if (pet == null) return NotFound();
+        if (!await _pets.ExistsAsync(petId)) return NotFound();
 
-        var visits = await _visits.ListAsync();
-        return Ok(visits.Where(v => v.PetId == petId).OrderByDescending(v => v.VisitDate));
+        return Ok(await _visits.ListByPetAsync(petId));
     }
 
     [HttpPost("api/pets/{petId:int}/visits")]
     public async Task<IActionResult> Create(int petId, Visit visit)
     {
-        var pet = await _pets.GetByIdAsync(petId);
-        if (pet == null) return NotFound(new { message = $"Pet {petId} not found." });
+        if (!await _pets.ExistsAsync(petId)) return NotFound(new { message = $"Pet {petId} not found." });
 
         visit.PetId = petId;
         if (!ModelState.IsValid) return ValidationProblem();

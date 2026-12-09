@@ -3,36 +3,26 @@ using PetClinic.Core.Interfaces;
 
 namespace PetClinic.Web.Controllers;
 
-public record OwnerSummary(int OwnerId, string Name, string City, int PetCount, int VisitCount);
-
 [ApiController]
 [Route("api/reports")]
 [Produces("application/json")]
 public class ReportsController : ControllerBase
 {
+    private const int MaxTake = 100;
+
     private readonly IOwnerRepository _owners;
 
     public ReportsController(IOwnerRepository owners) => _owners = owners;
 
     [HttpGet("owner-summary")]
-    public IActionResult GetOwnerSummary([FromQuery] int take = 20)
+    public async Task<IActionResult> GetOwnerSummary([FromQuery] int take = 20)
     {
-        var owners = _owners.ListAsync().GetAwaiter().GetResult();
-
-        var summary = new List<OwnerSummary>();
-        foreach (var owner in owners.OrderBy(o => o.LastName).Take(take))
+        if (take < 1 || take > MaxTake)
         {
-            var details = _owners.GetByIdWithPetsAsync(owner.Id).GetAwaiter().GetResult();
-            if (details == null) continue;
-
-            summary.Add(new OwnerSummary(
-                details.Id,
-                details.FullName,
-                details.City,
-                details.Pets.Count,
-                details.Pets.Sum(p => p.Visits.Count)));
+            ModelState.AddModelError(nameof(take), $"take must be between 1 and {MaxTake}.");
+            return ValidationProblem();
         }
 
-        return Ok(summary);
+        return Ok(await _owners.GetSummariesAsync(take));
     }
 }
