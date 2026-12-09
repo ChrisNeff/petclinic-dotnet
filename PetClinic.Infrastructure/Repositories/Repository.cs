@@ -14,8 +14,11 @@ public class Repository<T> : IRepository<T> where T : BaseEntity
     public async Task<T?> GetByIdAsync(int id) =>
         await _db.Set<T>().FindAsync(id);
 
+    public async Task<bool> ExistsAsync(int id) =>
+        await _db.Set<T>().AnyAsync(e => e.Id == id);
+
     public async Task<IReadOnlyList<T>> ListAsync() =>
-        await _db.Set<T>().ToListAsync();
+        await _db.Set<T>().AsNoTracking().ToListAsync();
 
     public async Task<T> AddAsync(T entity)
     {

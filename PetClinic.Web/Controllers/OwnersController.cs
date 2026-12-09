@@ -9,18 +9,26 @@ namespace PetClinic.Web.Controllers;
 [Produces("application/json")]
 public class OwnersController : ControllerBase
 {
+    private const int DefaultPageSize = 50;
+    private const int MaxPageSize = 100;
+
     private readonly IOwnerRepository _owners;
 
     public OwnersController(IOwnerRepository owners) => _owners = owners;
 
     [HttpGet]
-    public async Task<IActionResult> GetAll([FromQuery] string? lastName)
+    public async Task<IActionResult> GetAll(
+        [FromQuery] string? lastName,
+        [FromQuery] int page = 1,
+        [FromQuery] int pageSize = DefaultPageSize)
     {
-        var result = string.IsNullOrWhiteSpace(lastName)
-            ? await _owners.ListAsync()
-            : await _owners.SearchByLastNameAsync(lastName);
+        if (page < 1)
+            ModelState.AddModelError(nameof(page), "page must be 1 or greater.");
+        if (pageSize < 1 || pageSize > MaxPageSize)
+            ModelState.AddModelError(nameof(pageSize), $"pageSize must be between 1 and {MaxPageSize}.");
+        if (!ModelState.IsValid) return ValidationProblem();
 
-        return Ok(result);
+        return Ok(await _owners.ListPageAsync(lastName, (page - 1) * pageSize, pageSize));
     }
 
     [HttpGet("{id:int}")]

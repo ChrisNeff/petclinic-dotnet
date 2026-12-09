@@ -15,7 +15,7 @@ namespace PetClinic.Infrastructure.Migrations
         protected override void BuildModel(ModelBuilder modelBuilder)
         {
 #pragma warning disable 612, 618
-            modelBuilder.HasAnnotation("ProductVersion", "8.0.26");
+            modelBuilder.HasAnnotation("ProductVersion", "8.0.34");
 
             modelBuilder.Entity("PetClinic.Core.Entities.Owner", b =>
                 {
@@ -44,6 +44,8 @@ namespace PetClinic.Infrastructure.Migrations
                         .HasColumnType("TEXT");
 
                     b.HasKey("Id");
+
+                    b.HasIndex("LastName", "Id");
 
                     b.ToTable("Owners");
 
