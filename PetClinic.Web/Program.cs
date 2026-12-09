@@ -6,6 +6,20 @@ using PetClinic.Infrastructure.Repositories;
 
 var builder = WebApplication.CreateBuilder(args);
 
+var seedBulkIndex = Array.IndexOf(args, "--seed-bulk");
+var seedBulkCount = 0;
+if (seedBulkIndex >= 0 &&
+    (seedBulkIndex + 1 >= args.Length || !int.TryParse(args[seedBulkIndex + 1], out seedBulkCount) || seedBulkCount < 1))
+{
+    Console.Error.WriteLine("Usage: dotnet run --project PetClinic.Web -- --seed-bulk <owner-count>");
+    return 1;
+}
+
+if (seedBulkCount > 0)
+{
+    builder.Logging.AddFilter("Microsoft.EntityFrameworkCore.Database.Command", LogLevel.Warning);
+}
+
 builder.Services.AddDbContext<AppDbContext>(options =>
     options.UseSqlite(builder.Configuration.GetConnectionString("DefaultConnection")));
 
@@ -25,6 +39,14 @@ using (var scope = app.Services.CreateScope())
 {
     var db = scope.ServiceProvider.GetRequiredService<AppDbContext>();
     db.Database.Migrate();
+
+    if (seedBulkCount > 0)
+    {
+        var stopwatch = System.Diagnostics.Stopwatch.StartNew();
+        var total = await BulkSeeder.SeedAsync(db, seedBulkCount);
+        Console.WriteLine($"Added {seedBulkCount} owners in {stopwatch.Elapsed.TotalSeconds:F1}s. The database now has {total} owners.");
+        return 0;
+    }
 }
 
 if (!app.Environment.IsDevelopment())
@@ -45,3 +67,4 @@ app.MapRazorPages();
 app.MapControllers();
 
 app.Run();
+return 0;
