@@ -69,3 +69,6 @@ app.MapControllers();
 
 app.Run();
 return 0;
+
+// Lets WebApplicationFactory<Program> in PetClinic.Tests reference the entry point.
+public partial class Program;
