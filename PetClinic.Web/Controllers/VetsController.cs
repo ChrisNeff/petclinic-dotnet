@@ -13,6 +13,5 @@ public class VetsController : ControllerBase
     public VetsController(IVetRepository vets) => _vets = vets;
 
     [HttpGet]
-    public async Task<IActionResult> GetAll() =>
-        Ok(await _vets.ListWithSpecialtiesAsync());
+    public async Task<IActionResult> GetAll() => Ok(await _vets.ListWithSpecialtiesAsync());
 }

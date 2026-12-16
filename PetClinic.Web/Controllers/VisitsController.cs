@@ -20,7 +20,8 @@ public class VisitsController : ControllerBase
     [HttpGet("api/pets/{petId:int}/visits")]
     public async Task<IActionResult> GetByPet(int petId)
     {
-        if (!await _pets.ExistsAsync(petId)) return NotFound();
+        if (!await _pets.ExistsAsync(petId))
+            return NotFound();
 
         return Ok(await _visits.ListByPetAsync(petId));
     }
@@ -28,10 +29,12 @@ public class VisitsController : ControllerBase
     [HttpPost("api/pets/{petId:int}/visits")]
     public async Task<IActionResult> Create(int petId, Visit visit)
     {
-        if (!await _pets.ExistsAsync(petId)) return NotFound(new { message = $"Pet {petId} not found." });
+        if (!await _pets.ExistsAsync(petId))
+            return NotFound(new { message = $"Pet {petId} not found." });
 
         visit.PetId = petId;
-        if (!ModelState.IsValid) return ValidationProblem();
+        if (!ModelState.IsValid)
+            return ValidationProblem();
 
         await _visits.AddAsync(visit);
         return Created($"/api/pets/{petId}/visits/{visit.Id}", visit);

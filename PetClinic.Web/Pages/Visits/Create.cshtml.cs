@@ -27,7 +27,8 @@ public class CreateModel : PageModel
     public async Task<IActionResult> OnGetAsync(int petId)
     {
         var pet = await _pets.GetByIdAsync(petId);
-        if (pet == null) return NotFound();
+        if (pet == null)
+            return NotFound();
 
         Visit.PetId = petId;
         Visit.VisitDate = DateOnly.FromDateTime(_timeProvider.GetLocalNow().DateTime);

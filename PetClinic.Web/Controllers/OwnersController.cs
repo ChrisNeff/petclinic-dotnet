@@ -20,13 +20,18 @@ public class OwnersController : ControllerBase
     public async Task<IActionResult> GetAll(
         [FromQuery] string? lastName,
         [FromQuery] int page = 1,
-        [FromQuery] int pageSize = DefaultPageSize)
+        [FromQuery] int pageSize = DefaultPageSize
+    )
     {
         if (page < 1)
             ModelState.AddModelError(nameof(page), "page must be 1 or greater.");
         if (pageSize < 1 || pageSize > MaxPageSize)
-            ModelState.AddModelError(nameof(pageSize), $"pageSize must be between 1 and {MaxPageSize}.");
-        if (!ModelState.IsValid) return ValidationProblem();
+            ModelState.AddModelError(
+                nameof(pageSize),
+                $"pageSize must be between 1 and {MaxPageSize}."
+            );
+        if (!ModelState.IsValid)
+            return ValidationProblem();
 
         return Ok(await _owners.ListPageAsync(lastName, (page - 1) * pageSize, pageSize));
     }
@@ -41,7 +46,8 @@ public class OwnersController : ControllerBase
     [HttpPost]
     public async Task<IActionResult> Create(Owner owner)
     {
-        if (!ModelState.IsValid) return ValidationProblem();
+        if (!ModelState.IsValid)
+            return ValidationProblem();
 
         await _owners.AddAsync(owner);
         return CreatedAtAction(nameof(GetById), new { id = owner.Id }, owner);
@@ -50,11 +56,14 @@ public class OwnersController : ControllerBase
     [HttpPut("{id:int}")]
     public async Task<IActionResult> Update(int id, Owner owner)
     {
-        if (id != owner.Id) return BadRequest();
-        if (!ModelState.IsValid) return ValidationProblem();
+        if (id != owner.Id)
+            return BadRequest();
+        if (!ModelState.IsValid)
+            return ValidationProblem();
 
         var existing = await _owners.GetByIdAsync(id);
-        if (existing == null) return NotFound();
+        if (existing == null)
+            return NotFound();
 
         await _owners.UpdateAsync(owner);
         return NoContent();
@@ -64,7 +73,8 @@ public class OwnersController : ControllerBase
     public async Task<IActionResult> Delete(int id)
     {
         var owner = await _owners.GetByIdAsync(id);
-        if (owner == null) return NotFound();
+        if (owner == null)
+            return NotFound();
 
         await _owners.DeleteAsync(owner);
         return NoContent();

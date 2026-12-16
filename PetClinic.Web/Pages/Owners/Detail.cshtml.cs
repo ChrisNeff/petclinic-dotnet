@@ -16,7 +16,8 @@ public class DetailModel : PageModel
     public async Task<IActionResult> OnGetAsync(int id)
     {
         Owner = await _owners.GetByIdWithPetsAsync(id);
-        if (Owner == null) return NotFound();
+        if (Owner == null)
+            return NotFound();
         return Page();
     }
 }

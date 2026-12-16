@@ -1,5 +1,4 @@
 <Project>
-
   <PropertyGroup>
     <!-- The build is the linter: any warning stops it, and .editorconfig style rules run during dotnet build. -->
     <TreatWarningsAsErrors>true</TreatWarningsAsErrors>
@@ -11,5 +10,4 @@
     <PackageReference Include="Microsoft.CodeAnalysis.BannedApiAnalyzers" PrivateAssets="all" />
     <AdditionalFiles Include="$(MSBuildThisFileDirectory)BannedSymbols.txt" />
   </ItemGroup>
-
 </Project>

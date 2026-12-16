@@ -12,6 +12,5 @@ public class IndexModel : PageModel
 
     public IReadOnlyList<Vet> Vets { get; set; } = [];
 
-    public async Task OnGetAsync() =>
-        Vets = await _vets.ListWithSpecialtiesAsync();
+    public async Task OnGetAsync() => Vets = await _vets.ListWithSpecialtiesAsync();
 }

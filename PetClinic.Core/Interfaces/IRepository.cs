@@ -2,7 +2,8 @@ using PetClinic.Core.Entities;
 
 namespace PetClinic.Core.Interfaces;
 
-public interface IRepository<T> where T : BaseEntity
+public interface IRepository<T>
+    where T : BaseEntity
 {
     Task<T?> GetByIdAsync(int id);
     Task<bool> ExistsAsync(int id);

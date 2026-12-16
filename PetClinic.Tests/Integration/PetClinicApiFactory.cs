@@ -32,36 +32,42 @@ public sealed class PetClinicApiFactory : WebApplicationFactory<Program>
 
     /// <summary>Owners declared with HasData in AppDbContext, read from the design-time model.</summary>
     public IReadOnlyList<Owner> SeedOwners() =>
-        SeedRows<Owner>().Select(r => new Owner
-        {
-            Id = Value<int>(r, "Id"),
-            FirstName = Value<string>(r, "FirstName"),
-            LastName = Value<string>(r, "LastName"),
-            Address = Value<string>(r, "Address"),
-            City = Value<string>(r, "City"),
-            Telephone = Value<string>(r, "Telephone")
-        }).ToList();
+        SeedRows<Owner>()
+            .Select(r => new Owner
+            {
+                Id = Value<int>(r, "Id"),
+                FirstName = Value<string>(r, "FirstName"),
+                LastName = Value<string>(r, "LastName"),
+                Address = Value<string>(r, "Address"),
+                City = Value<string>(r, "City"),
+                Telephone = Value<string>(r, "Telephone"),
+            })
+            .ToList();
 
     /// <summary>Pets declared with HasData in AppDbContext.</summary>
     public IReadOnlyList<Pet> SeedPets() =>
-        SeedRows<Pet>().Select(r => new Pet
-        {
-            Id = Value<int>(r, "Id"),
-            Name = Value<string>(r, "Name"),
-            BirthDate = Value<DateOnly>(r, "BirthDate"),
-            OwnerId = Value<int>(r, "OwnerId"),
-            PetTypeId = Value<int>(r, "PetTypeId")
-        }).ToList();
+        SeedRows<Pet>()
+            .Select(r => new Pet
+            {
+                Id = Value<int>(r, "Id"),
+                Name = Value<string>(r, "Name"),
+                BirthDate = Value<DateOnly>(r, "BirthDate"),
+                OwnerId = Value<int>(r, "OwnerId"),
+                PetTypeId = Value<int>(r, "PetTypeId"),
+            })
+            .ToList();
 
     /// <summary>Visits declared with HasData in AppDbContext.</summary>
     public IReadOnlyList<Visit> SeedVisits() =>
-        SeedRows<Visit>().Select(r => new Visit
-        {
-            Id = Value<int>(r, "Id"),
-            PetId = Value<int>(r, "PetId"),
-            VisitDate = Value<DateOnly>(r, "VisitDate"),
-            Description = Value<string>(r, "Description")
-        }).ToList();
+        SeedRows<Visit>()
+            .Select(r => new Visit
+            {
+                Id = Value<int>(r, "Id"),
+                PetId = Value<int>(r, "PetId"),
+                VisitDate = Value<DateOnly>(r, "VisitDate"),
+                Description = Value<string>(r, "Description"),
+            })
+            .ToList();
 
     private IEnumerable<IDictionary<string, object?>> SeedRows<T>()
     {
@@ -73,12 +79,17 @@ public sealed class PetClinicApiFactory : WebApplicationFactory<Program>
     }
 
     private static T Value<T>(IDictionary<string, object?> row, string column) =>
-        row[column] is T value ? value : throw new InvalidOperationException($"Seed column {column} is missing or not {typeof(T).Name}.");
+        row[column] is T value
+            ? value
+            : throw new InvalidOperationException(
+                $"Seed column {column} is missing or not {typeof(T).Name}."
+            );
 
     protected override void Dispose(bool disposing)
     {
         base.Dispose(disposing);
-        if (!disposing) return;
+        if (!disposing)
+            return;
 
         // Pooled connections keep the file open on Windows.
         SqliteConnection.ClearAllPools();

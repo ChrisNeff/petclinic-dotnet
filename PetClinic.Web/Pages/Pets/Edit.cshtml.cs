@@ -25,7 +25,8 @@ public class EditModel : PageModel
     public async Task<IActionResult> OnGetAsync(int id)
     {
         Pet = await _pets.GetByIdAsync(id) ?? null!;
-        if (Pet == null) return NotFound();
+        if (Pet == null)
+            return NotFound();
 
         var types = await _petTypes.ListAsync();
         PetTypes = new SelectList(types.OrderBy(t => t.Name), "Id", "Name");

@@ -9,7 +9,8 @@ namespace PetClinic.Core.Validation;
 [AttributeUsage(AttributeTargets.Property)]
 public sealed class RequiredDateAttribute : ValidationAttribute
 {
-    public RequiredDateAttribute() : base("The {0} field is required.") { }
+    public RequiredDateAttribute()
+        : base("The {0} field is required.") { }
 
     public override bool IsValid(object? value) => value is DateOnly date && date != default;
 }

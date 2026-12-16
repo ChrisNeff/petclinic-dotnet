@@ -7,6 +7,7 @@ public class Visit : BaseEntity
 {
     [RequiredDate] // BR-007
     public DateOnly VisitDate { get; set; }
+
     [Required] // BR-007
     public string Description { get; set; } = string.Empty;
 

@@ -38,7 +38,9 @@ public sealed class OwnersApiReadTests : IClassFixture<PetClinicApiFactory>
     [Fact]
     public async Task Factory_points_the_app_at_its_own_throwaway_database()
     {
-        var connectionString = await _factory.WithDbAsync(db => Task.FromResult(db.Database.GetConnectionString()));
+        var connectionString = await _factory.WithDbAsync(db =>
+            Task.FromResult(db.Database.GetConnectionString())
+        );
 
         connectionString.ShouldBe($"Data Source={_factory.DatabasePath}");
         File.Exists(_factory.DatabasePath).ShouldBeTrue();
@@ -47,7 +49,10 @@ public sealed class OwnersApiReadTests : IClassFixture<PetClinicApiFactory>
     [Fact]
     public async Task GetAll_without_parameters_returns_every_seed_owner_ordered_by_last_name_then_id()
     {
-        _seedOwners.Count.ShouldBeLessThanOrEqualTo(50, "the default page must hold the whole seed for this test");
+        _seedOwners.Count.ShouldBeLessThanOrEqualTo(
+            50,
+            "the default page must hold the whole seed for this test"
+        );
 
         var owners = await GetOwnersAsync("/api/owners");
 
@@ -73,7 +78,10 @@ public sealed class OwnersApiReadTests : IClassFixture<PetClinicApiFactory>
     [Fact]
     public async Task GetAll_with_page_and_page_size_returns_that_slice_of_the_ordered_list()
     {
-        _seedOwners.Count.ShouldBeGreaterThanOrEqualTo(6, "page 2 of size 3 needs at least 6 seed owners");
+        _seedOwners.Count.ShouldBeGreaterThanOrEqualTo(
+            6,
+            "page 2 of size 3 needs at least 6 seed owners"
+        );
 
         var owners = await GetOwnersAsync("/api/owners?page=2&pageSize=3");
 
@@ -111,7 +119,11 @@ public sealed class OwnersApiReadTests : IClassFixture<PetClinicApiFactory>
     [InlineData(-1, 50, "page")]
     [InlineData(1, 0, "pageSize")]
     [InlineData(1, 101, "pageSize")]
-    public async Task GetAll_with_out_of_range_paging_returns_400_naming_the_parameter(int page, int pageSize, string invalidParameter)
+    public async Task GetAll_with_out_of_range_paging_returns_400_naming_the_parameter(
+        int page,
+        int pageSize,
+        string invalidParameter
+    )
     {
         var response = await _client.GetAsync($"/api/owners?page={page}&pageSize={pageSize}");
 
@@ -124,9 +136,15 @@ public sealed class OwnersApiReadTests : IClassFixture<PetClinicApiFactory>
     public async Task GetAll_with_last_name_returns_owners_whose_last_name_contains_the_term_anywhere()
     {
         // A mid-word fragment of a repeated last name, so a prefix-only match would fail.
-        var lastName = _seedOwners.GroupBy(o => o.LastName).OrderByDescending(g => g.Count()).First().Key;
+        var lastName = _seedOwners
+            .GroupBy(o => o.LastName)
+            .OrderByDescending(g => g.Count())
+            .First()
+            .Key;
         var term = lastName.Substring(1, 3);
-        var expected = SeedOwnersInApiOrder().Where(o => o.LastName.Contains(term, StringComparison.Ordinal)).ToList();
+        var expected = SeedOwnersInApiOrder()
+            .Where(o => o.LastName.Contains(term, StringComparison.Ordinal))
+            .ToList();
         expected.ShouldNotBeEmpty();
 
         var owners = await GetOwnersAsync($"/api/owners?lastName={Uri.EscapeDataString(term)}");
@@ -140,7 +158,9 @@ public sealed class OwnersApiReadTests : IClassFixture<PetClinicApiFactory>
         var lastName = _seedOwners.First().LastName;
         var term = lastName.ToUpperInvariant();
         term.ShouldNotBe(lastName, "the seed name must contain lower-case letters for this test");
-        var expected = _seedOwners.Where(o => o.LastName.Contains(term, StringComparison.Ordinal)).ToList();
+        var expected = _seedOwners
+            .Where(o => o.LastName.Contains(term, StringComparison.Ordinal))
+            .ToList();
 
         var owners = await GetOwnersAsync($"/api/owners?lastName={Uri.EscapeDataString(term)}");
 
@@ -163,7 +183,9 @@ public sealed class OwnersApiReadTests : IClassFixture<PetClinicApiFactory>
         var seedVisits = _factory.SeedVisits();
         // The seed owner with the most visits exercises every level of the graph.
         var seedOwner = _seedOwners
-            .OrderByDescending(o => seedVisits.Count(v => seedPets.Any(p => p.Id == v.PetId && p.OwnerId == o.Id)))
+            .OrderByDescending(o =>
+                seedVisits.Count(v => seedPets.Any(p => p.Id == v.PetId && p.OwnerId == o.Id))
+            )
             .First();
         var expectedPets = seedPets.Where(p => p.OwnerId == seedOwner.Id).ToList();
 
@@ -180,7 +202,11 @@ public sealed class OwnersApiReadTests : IClassFixture<PetClinicApiFactory>
             pet.Name.ShouldBe(seedPet.Name);
             pet.PetType.ShouldNotBeNull();
             pet.PetType.Id.ShouldBe(seedPet.PetTypeId);
-            pet.Visits.Select(v => v.Id).ShouldBe(seedVisits.Where(v => v.PetId == pet.Id).Select(v => v.Id), ignoreOrder: true);
+            pet.Visits.Select(v => v.Id)
+                .ShouldBe(
+                    seedVisits.Where(v => v.PetId == pet.Id).Select(v => v.Id),
+                    ignoreOrder: true
+                );
         }
     }
 

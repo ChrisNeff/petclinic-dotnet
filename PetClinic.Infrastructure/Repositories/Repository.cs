@@ -5,17 +5,16 @@ using PetClinic.Infrastructure.Data;
 
 namespace PetClinic.Infrastructure.Repositories;
 
-public class Repository<T> : IRepository<T> where T : BaseEntity
+public class Repository<T> : IRepository<T>
+    where T : BaseEntity
 {
     protected readonly AppDbContext _db;
 
     public Repository(AppDbContext db) => _db = db;
 
-    public async Task<T?> GetByIdAsync(int id) =>
-        await _db.Set<T>().FindAsync(id);
+    public async Task<T?> GetByIdAsync(int id) => await _db.Set<T>().FindAsync(id);
 
-    public async Task<bool> ExistsAsync(int id) =>
-        await _db.Set<T>().AnyAsync(e => e.Id == id);
+    public async Task<bool> ExistsAsync(int id) => await _db.Set<T>().AnyAsync(e => e.Id == id);
 
     public async Task<IReadOnlyList<T>> ListAsync() =>
         await _db.Set<T>().AsNoTracking().ToListAsync();

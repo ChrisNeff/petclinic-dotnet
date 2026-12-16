@@ -7,6 +7,7 @@ public class Pet : BaseEntity
 {
     [Required] // BR-005
     public string Name { get; set; } = string.Empty;
+
     [RequiredDate] // BR-005
     public DateOnly BirthDate { get; set; }
 

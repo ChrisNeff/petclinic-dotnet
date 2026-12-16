@@ -22,14 +22,15 @@ public sealed class OwnersApiWriteTests : IClassFixture<PetClinicApiFactory>
         _client = factory.CreateClient();
     }
 
-    private static Dictionary<string, string> ValidOwnerJson() => new()
-    {
-        ["firstName"] = "Test",
-        ["lastName"] = $"Owner{Guid.NewGuid():N}",
-        ["address"] = "1 Test St.",
-        ["city"] = "Madison",
-        ["telephone"] = "6085550000"
-    };
+    private static Dictionary<string, string> ValidOwnerJson() =>
+        new()
+        {
+            ["firstName"] = "Test",
+            ["lastName"] = $"Owner{Guid.NewGuid():N}",
+            ["address"] = "1 Test St.",
+            ["city"] = "Madison",
+            ["telephone"] = "6085550000",
+        };
 
     private Task<Owner> InsertOwnerAsync(Action<Owner>? configure = null) =>
         _factory.WithDbAsync(async db =>
@@ -40,7 +41,7 @@ public sealed class OwnersApiWriteTests : IClassFixture<PetClinicApiFactory>
                 LastName = $"Owner{Guid.NewGuid():N}",
                 Address = "2 Test St.",
                 City = "Monona",
-                Telephone = "6085551111"
+                Telephone = "6085551111",
             };
             configure?.Invoke(owner);
             db.Owners.Add(owner);
@@ -75,8 +76,11 @@ public sealed class OwnersApiWriteTests : IClassFixture<PetClinicApiFactory>
     [Fact]
     public async Task Create_then_GetById_returns_the_new_owner_with_no_pets()
     {
-        var created = (await (await _client.PostAsJsonAsync("/api/owners", ValidOwnerJson()))
-            .Content.ReadFromJsonAsync<Owner>())!;
+        var created = (
+            await (
+                await _client.PostAsJsonAsync("/api/owners", ValidOwnerJson())
+            ).Content.ReadFromJsonAsync<Owner>()
+        )!;
 
         var response = await _client.GetAsync($"/api/owners/{created.Id}");
 
@@ -103,7 +107,9 @@ public sealed class OwnersApiWriteTests : IClassFixture<PetClinicApiFactory>
 
         response.StatusCode.ShouldBe(HttpStatusCode.BadRequest);
         var problem = await response.Content.ReadFromJsonAsync<ValidationProblemDetails>();
-        problem!.Errors.Keys.ShouldContain(k => string.Equals(k, field, StringComparison.OrdinalIgnoreCase));
+        problem!.Errors.Keys.ShouldContain(k =>
+            string.Equals(k, field, StringComparison.OrdinalIgnoreCase)
+        );
         (await _factory.WithDbAsync(db => db.Owners.CountAsync())).ShouldBe(countBefore);
     }
 
@@ -118,7 +124,7 @@ public sealed class OwnersApiWriteTests : IClassFixture<PetClinicApiFactory>
             LastName = existing.LastName + "X",
             Address = "3 Changed Rd.",
             City = "Windsor",
-            Telephone = "6085552222"
+            Telephone = "6085552222",
         };
 
         var response = await _client.PutAsJsonAsync($"/api/owners/{existing.Id}", changed);
@@ -144,7 +150,7 @@ public sealed class OwnersApiWriteTests : IClassFixture<PetClinicApiFactory>
             LastName = "Changed",
             Address = "Changed",
             City = "Changed",
-            Telephone = "Changed"
+            Telephone = "Changed",
         };
 
         var response = await _client.PutAsJsonAsync($"/api/owners/{existing.Id}", body);
@@ -165,7 +171,7 @@ public sealed class OwnersApiWriteTests : IClassFixture<PetClinicApiFactory>
             LastName = existing.LastName,
             Address = existing.Address,
             City = "Changed",
-            Telephone = existing.Telephone
+            Telephone = existing.Telephone,
         };
 
         var response = await _client.PutAsJsonAsync($"/api/owners/{existing.Id}", body);
@@ -185,7 +191,7 @@ public sealed class OwnersApiWriteTests : IClassFixture<PetClinicApiFactory>
             LastName = "Ghost",
             Address = "Nowhere",
             City = "Nowhere",
-            Telephone = "0"
+            Telephone = "0",
         };
 
         var response = await _client.PutAsJsonAsync($"/api/owners/{unknownId}", body);
@@ -203,20 +209,31 @@ public sealed class OwnersApiWriteTests : IClassFixture<PetClinicApiFactory>
 
         response.StatusCode.ShouldBe(HttpStatusCode.NoContent);
         (await FindOwnerAsync(existing.Id)).ShouldBeNull();
-        (await _client.GetAsync($"/api/owners/{existing.Id}")).StatusCode.ShouldBe(HttpStatusCode.NotFound);
+        (await _client.GetAsync($"/api/owners/{existing.Id}")).StatusCode.ShouldBe(
+            HttpStatusCode.NotFound
+        );
     }
 
     [Fact]
     public async Task Delete_an_owner_with_pets_and_visits_also_removes_the_pets_and_visits()
     {
-        var petTypeId = await _factory.WithDbAsync(db => db.PetTypes.Select(t => t.Id).FirstAsync());
-        var existing = await InsertOwnerAsync(o => o.Pets.Add(new Pet
-        {
-            Name = "Rex",
-            BirthDate = new DateOnly(2020, 1, 1),
-            PetTypeId = petTypeId,
-            Visits = { new Visit { VisitDate = new DateOnly(2024, 5, 1), Description = "checkup" } }
-        }));
+        var petTypeId = await _factory.WithDbAsync(db =>
+            db.PetTypes.Select(t => t.Id).FirstAsync()
+        );
+        var existing = await InsertOwnerAsync(o =>
+            o.Pets.Add(
+                new Pet
+                {
+                    Name = "Rex",
+                    BirthDate = new DateOnly(2020, 1, 1),
+                    PetTypeId = petTypeId,
+                    Visits =
+                    {
+                        new Visit { VisitDate = new DateOnly(2024, 5, 1), Description = "checkup" },
+                    },
+                }
+            )
+        );
         var petId = existing.Pets.Single().Id;
         var visitId = existing.Pets.Single().Visits.Single().Id;
 
@@ -224,7 +241,9 @@ public sealed class OwnersApiWriteTests : IClassFixture<PetClinicApiFactory>
 
         response.StatusCode.ShouldBe(HttpStatusCode.NoContent);
         (await _factory.WithDbAsync(db => db.Pets.AnyAsync(p => p.Id == petId))).ShouldBeFalse();
-        (await _factory.WithDbAsync(db => db.Visits.AnyAsync(v => v.Id == visitId))).ShouldBeFalse();
+        (
+            await _factory.WithDbAsync(db => db.Visits.AnyAsync(v => v.Id == visitId))
+        ).ShouldBeFalse();
     }
 
     [Fact]

@@ -17,13 +17,15 @@ public class EditModel : PageModel
     public async Task<IActionResult> OnGetAsync(int id)
     {
         Owner = await _owners.GetByIdAsync(id) ?? null!;
-        if (Owner == null) return NotFound();
+        if (Owner == null)
+            return NotFound();
         return Page();
     }
 
     public async Task<IActionResult> OnPostAsync()
     {
-        if (!ModelState.IsValid) return Page();
+        if (!ModelState.IsValid)
+            return Page();
 
         await _owners.UpdateAsync(Owner);
         return RedirectToPage("./Detail", new { id = Owner.Id });

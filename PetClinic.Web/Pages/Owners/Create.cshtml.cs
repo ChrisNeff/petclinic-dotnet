@@ -18,7 +18,8 @@ public class CreateModel : PageModel
 
     public async Task<IActionResult> OnPostAsync()
     {
-        if (!ModelState.IsValid) return Page();
+        if (!ModelState.IsValid)
+            return Page();
 
         await _owners.AddAsync(Owner);
         return RedirectToPage("./Detail", new { id = Owner.Id });
