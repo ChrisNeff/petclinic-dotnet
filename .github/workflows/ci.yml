@@ -24,6 +24,13 @@ jobs:
         with:
           dotnet-version: 10.0.x
 
+      # CSharpier is a pinned local tool (.config/dotnet-tools.json), so CI and your machine format identically.
+      - name: Restore tools
+        run: dotnet tool restore
+
+      - name: Format check (CSharpier)
+        run: dotnet csharpier check .
+
       - name: Restore
         run: dotnet restore PetClinic.sln
 
@@ -31,8 +38,12 @@ jobs:
       - name: Build
         run: dotnet build PetClinic.sln --no-restore --configuration Release
 
-      - name: Format check
-        run: dotnet format PetClinic.sln --verify-no-changes --no-restore
+      # CSharpier owns layout, so dotnet format runs only its non-whitespace subsets.
+      - name: Style check (dotnet format)
+        run: dotnet format style PetClinic.sln --verify-no-changes --no-restore
+
+      - name: Analyzer check (dotnet format)
+        run: dotnet format analyzers PetClinic.sln --verify-no-changes --no-restore
 
       - name: Test
         run: dotnet test PetClinic.sln --no-build --configuration Release

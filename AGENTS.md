@@ -34,7 +34,7 @@ Always read `docs/entity_model.md` and `docs/architecture.md` before writing dat
 
 ## Guardrails
 
-The build is the linter. `dotnet build` treats warnings as errors and runs the `.editorconfig` style rules and the banned-API list (`BannedSymbols.txt`), so a green build means those rules pass. Fix the cause of a failure. Never turn the build green with `#pragma warning disable`, `[SuppressMessage]` or the null-forgiving `!`.
+The build is the linter. `dotnet build` treats warnings as errors and runs the `.editorconfig` style rules and the banned-API list (`BannedSymbols.txt`), so a green build means those rules pass. CSharpier owns code layout: run `dotnet csharpier format .` before you finish, and `dotnet csharpier check .` must pass (options are in `.csharpierrc.yaml`; run `dotnet tool restore` once after cloning). Fix the cause of a failure. Never turn the build green with `#pragma warning disable`, `[SuppressMessage]` or the null-forgiving `!`.
 
 What the build cannot check:
 

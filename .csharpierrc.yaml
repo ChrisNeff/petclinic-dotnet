@@ -1,0 +1,6 @@
+# CSharpier options (https://csharpier.com/docs/Configuration), checked against CSharpier 1.4.3.
+# indentSize is left unset on purpose: the defaults are 4 for C# and 2 for XML (.csproj, .props).
+printWidth: 100
+useTabs: false
+endOfLine: lf
+xmlWhitespaceSensitivity: strict
