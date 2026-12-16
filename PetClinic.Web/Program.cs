@@ -28,6 +28,8 @@ builder.Services.AddScoped<IOwnerRepository, OwnerRepository>();
 builder.Services.AddScoped<IVetRepository, VetRepository>();
 builder.Services.AddScoped<IVisitRepository, VisitRepository>();
 
+builder.Services.AddSingleton(TimeProvider.System);
+
 builder.Services.AddRazorPages();
 builder.Services.AddControllers()
     .AddJsonOptions(o => o.JsonSerializerOptions.ReferenceHandler = ReferenceHandler.IgnoreCycles);

@@ -9,11 +9,13 @@ public class CreateModel : PageModel
 {
     private readonly IRepository<Visit> _visits;
     private readonly IRepository<Pet> _pets;
+    private readonly TimeProvider _timeProvider;
 
-    public CreateModel(IRepository<Visit> visits, IRepository<Pet> pets)
+    public CreateModel(IRepository<Visit> visits, IRepository<Pet> pets, TimeProvider timeProvider)
     {
         _visits = visits;
         _pets = pets;
+        _timeProvider = timeProvider;
     }
 
     [BindProperty]
@@ -28,7 +30,7 @@ public class CreateModel : PageModel
         if (pet == null) return NotFound();
 
         Visit.PetId = petId;
-        Visit.VisitDate = DateOnly.FromDateTime(DateTime.Today);
+        Visit.VisitDate = DateOnly.FromDateTime(_timeProvider.GetLocalNow().DateTime);
         PetName = pet.Name;
         OwnerId = pet.OwnerId;
         return Page();

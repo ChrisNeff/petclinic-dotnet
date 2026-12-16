@@ -32,6 +32,17 @@ Always read `docs/entity_model.md` and `docs/architecture.md` before writing dat
 - Schema changes require an EF Core migration — never edit the SQLite file directly
 - Follow existing API conventions: `[ApiController]`, `IActionResult`, route patterns in `docs/architecture.md`
 
+## Guardrails
+
+The build is the linter. `dotnet build` treats warnings as errors and runs the `.editorconfig` style rules and the banned-API list (`BannedSymbols.txt`), so a green build means those rules pass. Fix the cause of a failure. Never turn the build green with `#pragma warning disable`, `[SuppressMessage]` or the null-forgiving `!`.
+
+What the build cannot check:
+
+- A new endpoint is not done until a test in `PetClinic.Tests/Integration` calls it over HTTP with `PetClinicApiFactory`. `Microsoft.AspNetCore.Mvc.Testing` is already referenced, so no new package is needed.
+- Get the current time from an injected `TimeProvider`, as `Pages/Visits/Create.cshtml.cs` does. Do not read the clock directly.
+- Add one line under `Unreleased` in `CHANGELOG.md` for every customer-visible change.
+- When a task needs a package that is not already referenced, add it and name it in your summary.
+
 ## Agent skills
 
 ### Issue tracker
