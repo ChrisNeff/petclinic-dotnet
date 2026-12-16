@@ -1,0 +1,38 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  build-test:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v7
+
+      # There is no global.json in this repo, so name the SDK band here.
+      - uses: actions/setup-dotnet@v6
+        with:
+          dotnet-version: 10.0.x
+
+      - name: Restore
+        run: dotnet restore PetClinic.sln
+
+      # Warnings are errors, and .editorconfig style and naming rules and the banned-API list run here.
+      - name: Build
+        run: dotnet build PetClinic.sln --no-restore --configuration Release
+
+      - name: Format check
+        run: dotnet format PetClinic.sln --verify-no-changes --no-restore
+
+      - name: Test
+        run: dotnet test PetClinic.sln --no-build --configuration Release
